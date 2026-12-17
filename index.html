@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Year 9 GCSE options chooser for Olchfa School, 2027 to 2029: pick one subject per block, read every subject and check key dates.">
+<title>Olchfa GCSE Options 2027</title>
+<meta name="claude:search" content="An interactive Year 9 GCSE options chooser for Olchfa School, 2027 to 2029. Pupils pick one subject from each of three option blocks, with rules that stop the same subject or Triple Science being chosen twice, then copy their choices for the school form. It also lists every optional subject with what you study, how it is assessed, teachers and Google Classroom codes, plus key dates and core subjects. Navy school styling; works like an options booklet or course picker.">
+
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<style>
+  html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+
+  /* Layout: navy school band with tabs; Choose = three block columns that stack on phones; Subjects = searchable cards with a detail panel; Key info = dates and core subjects. */
+  :root {
+    --navy: #0e2f63; --navy-2: #1d4486; --ink: #16233a; --muted: #5b6678; --line: #dbe1ea; --bg: #f4f6fa; --sheet: #ffffff;
+    --tint: #e8eef8; --ok: #1f7a45; --ok-tint: #e3f3ea; --warn: #a4590a; --warn-tint: #fcf0dd; --bad: #b3261e; --bad-tint: #fbe7e5;
+    --gold: #c99a2e; --band-ink: #ffffff; --shade: rgba(10, 20, 40, 0.45);
+    --font: "Lato", "Segoe UI", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --navy: #0a1f42; --navy-2: #2a5aa8; --ink: #e8edf6; --muted: #9aa6ba; --line: #2b3a54; --bg: #0f1726; --sheet: #172238;
+      --tint: #1d2c48; --ok: #6cc996; --ok-tint: #173326; --warn: #e8aa55; --warn-tint: #33260f; --bad: #f08a83; --bad-tint: #3a1d1c;
+      --gold: #e2bb5c; --band-ink: #f3f6fb; --shade: rgba(0, 0, 0, 0.6); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --navy: #0a1f42; --navy-2: #2a5aa8; --ink: #e8edf6; --muted: #9aa6ba; --line: #2b3a54; --bg: #0f1726; --sheet: #172238;
+    --tint: #1d2c48; --ok: #6cc996; --ok-tint: #173326; --warn: #e8aa55; --warn-tint: #33260f; --bad: #f08a83; --bad-tint: #3a1d1c;
+    --gold: #e2bb5c; --band-ink: #f3f6fb; --shade: rgba(0, 0, 0, 0.6); color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.45; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  button { font: inherit; color: inherit; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+  .band { background: var(--navy); color: var(--band-ink); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+  .band .wrap { padding-block: 18px 0; display: flex; flex-direction: column; gap: 12px; }
+  .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+  .eyebrow { font-size: 0.75rem; font-weight: 900; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
+  h1 { margin: 4px 0 0; font-size: 1.9rem; font-weight: 900; line-height: 1.05; text-wrap: balance; }
+  .motto { font-style: italic; opacity: 0.75; font-size: 0.9rem; }
+  .deadline { text-align: right; }
+  .deadline b { display: block; font-size: 1.5rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+  .deadline span { font-size: 0.8rem; opacity: 0.85; }
+  .tabs { display: flex; gap: 2px; overflow-x: auto; }
+  .tabs a { text-decoration: none; color: var(--band-ink); opacity: 0.75; font-weight: 900; padding: 10px 16px 12px; border-radius: 10px 10px 0 0; white-space: nowrap; }
+  .tabs a[aria-current="page"] { opacity: 1; background: var(--bg); color: var(--ink); }
+
+  main.wrap { padding-block: 20px 48px; display: flex; flex-direction: column; gap: 18px; }
+  h2 { margin: 0; font-size: 1.3rem; font-weight: 900; }
+  .lead { margin: 4px 0 0; color: var(--muted); max-width: 70ch; }
+
+  /* summary */
+  .summary { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 12px; align-items: stretch; }
+  .slot { border: 2px dashed var(--line); border-radius: 10px; padding: 10px 12px; min-height: 66px; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
+  .slot.filled { border-style: solid; border-color: var(--navy-2); background: var(--tint); }
+  .slot small { font-size: 0.72rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .slot b { font-size: 1rem; overflow-wrap: anywhere; }
+  .slot .empty { color: var(--muted); font-style: italic; }
+  .sum-actions { display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+  .btn { border: 1.5px solid var(--navy-2); background: var(--navy-2); color: #fff; border-radius: 10px; padding: 9px 14px; font-weight: 900; cursor: pointer; min-height: 42px; }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .status { grid-column: 1 / -1; border-radius: 10px; padding: 10px 12px; font-weight: 700; }
+  .status.ok { background: var(--ok-tint); color: var(--ok); }
+  .status.todo { background: var(--warn-tint); color: var(--warn); }
+  .science { grid-column: 1 / -1; font-size: 0.92rem; color: var(--muted); margin: 0; }
+  .science b { color: var(--ink); }
+
+  /* blocks */
+  .blocks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .block { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+  .block h3 { margin: 0; padding: 12px 14px; background: var(--navy); color: var(--band-ink); font-size: 1.1rem; font-weight: 900; display: flex; justify-content: space-between; align-items: baseline; }
+  .block h3 span { font-size: 0.78rem; font-weight: 700; opacity: 0.8; }
+  .opts { list-style: none; margin: 0; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+  .opt { display: flex; align-items: stretch; gap: 4px; }
+  .pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; background: transparent; border: 1.5px solid transparent; border-radius: 9px; padding: 8px 10px; cursor: pointer; min-height: 44px; }
+  .pick:hover { background: var(--tint); }
+  .pick .dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; }
+  .pick[aria-pressed="true"] { background: var(--tint); border-color: var(--navy-2); font-weight: 900; }
+  .pick[aria-pressed="true"] .dot { border-color: var(--navy-2); background: var(--navy-2); }
+  .pick[aria-pressed="true"] .dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+  .pick:disabled { cursor: not-allowed; opacity: 0.55; }
+  .pick .nm { min-width: 0; overflow-wrap: anywhere; }
+  .pick .why { display: block; font-size: 0.75rem; font-weight: 700; color: var(--warn); }
+  .pick .kind { margin-left: auto; flex: none; font-size: 0.66rem; font-weight: 900; letter-spacing: 0.08em; padding: 2px 6px; border-radius: 6px; background: var(--warn-tint); color: var(--warn); }
+  .info { flex: none; width: 40px; border: 1px solid var(--line); border-radius: 9px; background: var(--sheet); cursor: pointer; font-weight: 900; color: var(--navy-2); }
+  .info:hover { border-color: var(--navy-2); }
+  .note { margin: 0; font-size: 0.9rem; color: var(--muted); }
+
+  /* subjects */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .filters input { font: inherit; color: var(--ink); background: var(--sheet); border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 12px; min-height: 44px; flex: 1 1 220px; max-width: 360px; }
+  .chip { border: 1.5px solid var(--line); background: var(--sheet); border-radius: 999px; padding: 7px 13px; font-weight: 700; cursor: pointer; min-height: 40px; }
+  .chip[aria-pressed="true"] { background: var(--navy-2); border-color: var(--navy-2); color: #fff; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+  .card { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; text-align: left; cursor: pointer; min-width: 0; }
+  .card:hover { border-color: var(--navy-2); }
+  .card h3 { margin: 0; font-size: 1.05rem; font-weight: 900; }
+  .card .cy { font-size: 0.82rem; color: var(--muted); font-style: italic; margin-top: -6px; }
+  .card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 0.72rem; font-weight: 900; letter-spacing: 0.06em; padding: 3px 7px; border-radius: 6px; background: var(--tint); color: var(--navy-2); }
+  .tag.v { background: var(--warn-tint); color: var(--warn); }
+  .tag.mine { background: var(--ok-tint); color: var(--ok); }
+  .bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--line); }
+  .bar i { display: block; }
+  .bar .ex { background: var(--navy-2); }
+  .bar .cw { background: var(--gold); }
+  .barlab { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  /* detail panel */
+  .shade { position: fixed; inset: 0; background: var(--shade); z-index: 20; }
+  .panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100%); background: var(--sheet); z-index: 21; overflow-y: auto; box-shadow: -10px 0 30px rgba(0,0,0,0.25);
+    padding: calc(env(safe-area-inset-top, 0px) + 18px) max(20px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 28px) 20px; display: flex; flex-direction: column; gap: 14px; }
+  .panel .hd { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .panel h2 { font-size: 1.45rem; line-height: 1.15; }
+  .panel .cy { color: var(--muted); font-style: italic; }
+  .panel h4 { margin: 0 0 4px; font-size: 0.78rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy-2); }
+  .panel ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+  .panel p { margin: 0; }
+  .code { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--tint); border-radius: 10px; padding: 10px 12px; }
+  .code code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.15rem; font-weight: 700; letter-spacing: 0.06em; user-select: all; }
+  .inblocks { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* key info */
+  .dates { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .dates li { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; grid-template-columns: 150px 1fr; gap: 12px; }
+  .dates li.hot { border-color: var(--bad); background: var(--bad-tint); }
+  .dates b { font-weight: 900; }
+  .core { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .panelbox { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .panelbox h3 { margin: 0; font-size: 1.02rem; font-weight: 900; }
+  .panelbox p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+  .foot { color: var(--muted); font-size: 0.85rem; margin: 0; }
+
+  @media (max-width: 820px) {
+    .blocks { grid-template-columns: 1fr; }
+    .summary { grid-template-columns: 1fr; }
+    .sum-actions { flex-direction: row; flex-wrap: wrap; }
+    .deadline { text-align: left; }
+    .dates li { grid-template-columns: 1fr; gap: 2px; }
+  }
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="eyebrow">Ysgol yr Olchfa · Year 9</div>
+        <h1>GCSE Options 2027–2029</h1>
+        <div class="motto">Dysg Dawn Daioni · Learning Talent Goodness</div>
+      </div>
+      <div class="deadline" id="deadline"><b>—</b><span>Deadline Friday 22 January 2027</span></div>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#choose" id="t-choose" aria-current="page">Choose</a>
+      <a href="#subjects" id="t-subjects">Subjects</a>
+      <a href="#info" id="t-info">Key dates &amp; core</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- CHOOSE -->
+  <section id="v-choose">
+    <div>
+      <h2>Pick one subject from each block</h2>
+      <p class="lead">Choose one subject in Option A, one in Option B and one in Option C. Tap <b>i</b> to read about a subject. Your picks stay on this device until you change them.</p>
+    </div>
+    <div class="summary" id="summary" style="margin-top:14px"></div>
+    <div class="blocks" id="blocks" style="margin-top:14px"></div>
+    <p class="note" style="margin-top:12px">Triple Science can only be chosen in one block. Choices are sent to school on the Google Form emailed to your Olchfa address. If demand is low or there are timetable clashes, school may offer an alternative.</p>
+  </section>
+
+  <!-- SUBJECTS -->
+  <section id="v-subjects" hidden>
+    <div>
+      <h2>All optional subjects</h2>
+      <p class="lead">The bar shows how each course is assessed: <span style="color:var(--navy-2);font-weight:900">written exam</span> against <span style="color:var(--gold);font-weight:900">coursework and practical</span>, as stated in the booklet.</p>
+    </div>
+    <div class="filters" style="margin-top:12px">
+      <input id="q" type="search" placeholder="Search subjects, careers, topics" aria-label="Search subjects">
+      <button class="chip" type="button" data-f="all" aria-pressed="true">All</button>
+      <button class="chip" type="button" data-f="gcse" aria-pressed="false">GCSE</button>
+      <button class="chip" type="button" data-f="vcse" aria-pressed="false">Vocational (VCSE)</button>
+      <button class="chip" type="button" data-f="cw" aria-pressed="false">Mostly coursework</button>
+      <button class="chip" type="button" data-f="ex" aria-pressed="false">Mostly exams</button>
+    </div>
+    <div class="cards" id="cards" style="margin-top:14px"></div>
+    <p class="note" id="nores" hidden>No subject matches that search.</p>
+  </section>
+
+  <!-- INFO -->
+  <section id="v-info" hidden>
+    <h2>Key dates</h2>
+    <ul class="dates" style="margin-top:10px">
+      <li><b>December 2026</b><span>You receive an email with the Options booklet and a link to the Google Form for your choices.</span></li>
+      <li><b>Thursday 14 January 2027</b><span>Year 9 Parent / Carer Evening (details to follow).</span></li>
+      <li class="hot"><b>Friday 22 January 2027</b><span><b>Deadline</b> for submitting your option choices on the Google Form sent to your Olchfa email address.</span></li>
+      <li><b>January 2027</b><span>Options check-in with your Form Tutor or Learning Leader. Extra guidance can be arranged, and your parent or carer may be invited.</span></li>
+    </ul>
+    <p class="foot" style="margin-top:8px">Trouble with the Google Form? Email Mrs A Rees-Doe: <span style="user-select:all">ajr@olchfa.org.uk</span></p>
+
+    <h2 style="margin-top:22px">Core subjects everyone studies</h2>
+    <div class="core" id="core" style="margin-top:10px"></div>
+
+    <h2 style="margin-top:22px">Also on every timetable (not examined)</h2>
+    <div class="core" style="margin-top:10px">
+      <div class="panelbox"><h3>Religion, Values and Ethics</h3><p>Religious and non-religious beliefs and ethical questions. Once a fortnight.</p></div>
+      <div class="panelbox"><h3>iDevelop</h3><p>Careers, relationships and sexuality education, finance, wellbeing and revision skills, in form time plus eight Taith sessions a year.</p></div>
+      <div class="panelbox"><h3>Health and Wellbeing (Games)</h3><p>Four lessons a week. Year 10: two practical, two wellbeing. Year 11: three practical, one careers.</p></div>
+    </div>
+    <p class="foot" style="margin-top:16px">From the Olchfa School GCSE Options booklet, Year 9 (2027–2029). Always check details with school.</p>
+  </section>
+</main>
+
+<div class="shade" id="shade" hidden></div>
+<aside class="panel" id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="p-title"></aside>
+
+<script>
+(function () {
+  // ---- data from the booklet ----
+  var BLOCKS = {
+    A: ['art', 'business', 'cs', 'dt', 'hsc', 'history', 'hosp', 'pe', 'rs', 'retail', 'textile', '3d', 'triple'],
+    B: ['business', 'cs', 'drama', 'french', 'graphic', 'history', 'hosp', 'pe', 'public', 'spanish', 'travel', 'triple'],
+    C: ['art', 'business', 'dmf', 'dt', 'geography', 'hsc', 'hosp', 'history', 'music', 'pe', 'sport', '3d', 'triple']
+  };
+  // ex = written exam %, cw = coursework / practical %, null when the booklet gives no split
+  var S = {
+    art: { n: 'Art & Design', cy: 'Celf a Dylunio', q: 'GCSE Art and Design (WJEC)', t: 'Mrs H. Morris, Mrs A. Rees-Doe, Mrs N. Stone', code: 'w7ymz47', ex: 0, cw: 100,
+      study: ['Learn from a variety of artists, designers and craftspeople', 'Experiment with a wide range of media, materials and techniques', 'Use your imagination for creative, personal responses, with more freedom to choose themes as you grow'],
+      assess: ['Coursework 60%', 'Controlled assignment 40%'],
+      after: 'AS Level Art and Design in the sixth form. Careers in graphics, textiles and fashion, 3D studies, photography, fine art and communication.',
+      know: ['Exhibitions and gallery visits are very important', 'A camera is helpful for research and developing ideas', 'Enjoyable but time consuming, so commitment is vital'] },
+    business: { n: 'Business', cy: 'Busnes', q: 'GCSE Business (WJEC)', t: 'Mr M. Reekie, Mr S. Miah, Mrs K. Orchard', code: 'fe3jyxs', ex: 60, cw: 40,
+      study: ['Unit 1: Introduction to the business world, including ownership, markets, costs and revenue', 'Unit 2: Research a local business and write a report', 'Unit 3: Finance, marketing, HR, production and growth strategies', 'Unit 4: Business creation, researching and proposing your own enterprise idea'],
+      assess: ['Unit 1: written exam 30%', 'Unit 2: NEA 15%', 'Unit 3: written exam 30%', 'Unit 4: NEA 25%'],
+      after: 'Careers in marketing and PR, law, finance and accounting, HR, manufacturing and production, in the public and private sector.', know: [] },
+    cs: { n: 'Computer Science', cy: 'Cyfrifiadureg', q: 'GCSE Computer Science', t: 'Mr D. Joslin, Mr M. Jones, Mr J. Gallagher', code: 'd53ix2v', ex: 100, cw: 0,
+      study: ['How computers work', 'Computer logic, algorithms and data representation', 'Writing and debugging code', 'Creating your own applications and systems'],
+      assess: ['Unit 1: Understanding Computer Science, digital exam 1h30, 50%', 'Unit 2: Computer Programming, on-screen exam on a pre-released brief, 2h, 50%'],
+      after: 'A solid foundation for A Level Computer Science or employment in a fast-growing field.',
+      know: ['Unit 2 uses Python and covers user interfaces', 'In Year 10 you get to know a scenario for the Year 11 exam brief'] },
+    '3d': { n: 'Three-Dimensional Design', cy: 'Dylunio Tri Dimensiynol', q: 'GCSE Art: Three Dimensional Design (WJEC)', full: 'Design and Technology – Three Dimensional Design', t: 'Mr S. Doe, Mr S. Hughes', code: 'dsurynu', ex: 0, cw: 100,
+      study: ['Year 10 foundation projects with a wide range of materials and processes', 'Design and make products for your own hobbies and interests', 'Year 11: two units, one before Christmas and one set by the exam board (January to April)'],
+      assess: ['Unit 1: Portfolio 60%', 'Unit 2: Externally set assignment 40%'],
+      after: 'A Level D&T Three Dimensional Design at Olchfa, apprenticeships and courses at local companies and colleges.',
+      know: ['Present work well using graphic skills and CAD', 'Good accuracy in building projects and final products'] },
+    dt: { n: 'Digital Technology', cy: 'Technoleg Ddigidol', q: 'GCSE Digital Technology', t: 'Mr D. Joslin, Mr M. Jones, Mr J. Gallagher', code: 'gn6yrto', ex: 40, cw: 60,
+      study: ['How digital technology affects people, organisations and society', 'Digital systems across different jobs and sectors', 'Organising and analysing data', 'Creating digital products such as a website, animation or game', 'The systems development life cycle'],
+      assess: ['Unit 1: The Digital World, on-screen exam 1h30, 40%', 'Unit 2: Digital Practices, NEA 20 hours, 40%', 'Unit 3: Communicating in the Digital World, NEA 10 hours, 20%'],
+      after: 'A start towards careers using digital technologies, or advanced level courses in the area.',
+      know: ['NEA tasks cover big data, social media, online marketing and spreadsheet modelling'] },
+    drama: { n: 'Drama', cy: 'Drama', q: 'GCSE Drama (WJEC)', t: 'Mrs Z. Beynon, Mr C. Hopkins', code: 'gdrl23c', ex: 30, cw: 70,
+      study: ['Theatre practitioners and their styles', 'Devising theatre and performing scripts', 'Characterisation and performance skills', 'Watching and evaluating live professional theatre'],
+      assess: ['Scripted and devised practical performances 70%', 'Written exam on a set text 30%'],
+      after: 'A Level Drama, Theatre Arts, Performing Arts and Production Arts BTECs, performance degrees and drama schools.',
+      know: ['After-school and lunchtime rehearsals are essential', 'Extra-curricular performances are encouraged'] },
+    french: { n: 'French', cy: 'Ffrangeg', q: 'GCSE French Full Course (WJEC)', t: 'Mrs N. Smart, Mrs A. Davies', code: 'uwjnedf', ex: 55, cw: 45,
+      study: ['Language for leisure and wellbeing: identity, family, free time', 'Language for travel: town, environment and sustainability', 'Language for study and work: future plans, higher education, world of work'],
+      assess: ['Unit 1: Oracy 30% (NEA)', 'Unit 2: Reading and writing 15% (NEA)', 'Unit 3: Listening 20%', 'Unit 4: Reading and writing 35%'],
+      after: 'AS/A Level, and careers in teaching, translating, business, tourism, law, medicine, media, diplomacy and more.',
+      know: ['See Mrs N. Smart (Room 21) for more information', 'If you enjoy languages, the booklet suggests taking both French and Spanish'] },
+    geography: { n: 'Geography', cy: 'Daearyddiaeth', q: 'GCSE Geography (WJEC)', t: 'Mrs G. Quick, Mrs C. Husband, Mrs M. Nightingale', code: 'chyhyik', ex: 60, cw: 40,
+      study: ['Unit 1: Rivers, changing coastlines, migration and settlement', 'Unit 2: Fieldwork visit and enquiry', 'Unit 3: Inequality, weather, climate change and global challenges', 'Unit 4: Sustainable solutions decision-making report'],
+      assess: ['Unit 1: written exam 1h30, 30%', 'Unit 2: NEA 25%', 'Unit 3: written exam 1h30, 30%', 'Unit 4: NEA 15%'],
+      after: 'Suits scientific and artistic people alike, and is highly valued by employers.', know: [] },
+    graphic: { n: 'Graphic Communication', cy: 'Cyfathrebu Graffeg', q: 'GCSE Art: Graphic Communication (WJEC)', t: 'Mr N. Francis', code: 'Itif7g3', ex: 0, cw: 100,
+      study: ['Learn from artists and graphic designers', 'Experiment with media, materials and techniques', 'Use Illustrator and Photoshop'],
+      assess: ['Coursework 60%', 'Practical examination 40%'],
+      after: 'AS / A Level Graphics. Careers in advertising, branding, illustration, concept art, motion graphics, packaging and typography.',
+      know: ['Good for creative people who like computers, detail, or drawing and doodling'] },
+    hsc: { n: 'Health and Social Care and Childcare', cy: 'Iechyd a Gofal Cymdeithasol a Gofal Plant', q: 'GCSE Health and Social Care and Childcare (WJEC)', t: 'Mrs A. Donald, Mrs K. Scordino, Mrs C. Tucker', code: 'jwabust', ex: 40, cw: 60,
+      study: ['Unit 1: Health, social care and childcare in Wales today, including growth, wellbeing, values and law', 'Unit 2: Adult health and social care', 'Unit 3: Childcare, life stages and milestones'],
+      assess: ['Unit 1: exam 1h30, 40%', 'Unit 2: NEA 30%', 'Unit 3: NEA 30%'],
+      after: 'AS and A2 in the sixth form, degrees, and careers in nursing, midwifery, teaching, social work and child psychology.',
+      know: ['Health and social care is the biggest employer in South Wales'] },
+    history: { n: 'History', cy: 'Hanes', q: 'GCSE History (WJEC)', t: 'Mrs D. Thomas, Mr R. Sanger, Miss J. Morris, Mr A. Evans, Mr M. Devaney, Miss R. Page', code: 'zzshjiz', ex: 60, cw: 40,
+      study: ['Unit 1: Wales and the early Tudors c.1485–1509', 'Unit 2: The Black Death c.1330–1360', 'Unit 3: Changes in US society c.1880–c.1980', 'Unit 4: A changing society, 100 years of modern British history'],
+      assess: ['Units 1 and 3: exams, 30% each', 'Units 2 and 4: NEAs, 20% each'],
+      after: 'A Level and university, and careers in law, journalism, teaching, marketing, HR and management.', know: [] },
+    hosp: { n: 'Hospitality and Catering', cy: 'Lletygarwch ac Arlwyo', q: 'WJEC Level 1/Level 2 VCSE in Hospitality and Catering', t: 'Mrs K. Scordino', code: 'ewirmlw', ex: 15, cw: 85, vcse: true,
+      study: ['The hospitality and catering industry', 'Planning, preparing and cooking nutritional starters, mains and desserts', 'Practical skills that mirror industry practice'],
+      assess: ['Unit 1: Introduction to the industry, external NEA 2h, 15%', 'Unit 2: Food safety, hygiene and allergens, digital exam 1h, 15%', 'Unit 3 Catering in Action or Unit 4 Hospitality in Action: NEA 12h, 70%'],
+      after: 'Level 3 Food Science and Nutrition, Level 2/3 Hospitality and Catering or Professional Cooking diplomas, Level 3 Hospitality and Tourism Management.',
+      know: ['Photos of your practical work are taken for assessment'] },
+    dmf: { n: 'Digital Media and Film', cy: 'Cyfryngau Digidol a Ffilm', q: 'WJEC GCSE Digital Media and Film', t: 'Mr D. Thomas', code: 'z7262xu', ex: 30, cw: 70,
+      study: ['Welsh and global film', 'Video gaming', 'Social media', 'Online news', 'How media products are designed, produced and distributed'],
+      assess: ['On-screen exam 30%', 'NEA 70%: develop an idea for a new film, video game or streaming series, and research the Welsh media industry'],
+      after: 'AS / A Level Media, and careers in journalism, TV and film, advertising, research, and lighting and sound.', know: [] },
+    music: { n: 'Music', cy: 'Cerddoriaeth', q: 'GCSE Music (WJEC)', t: 'Mr A. Colborne, Mrs Mellin', code: 'g26xu26', ex: 35, cw: 65,
+      study: ['Performing confidently', 'Composing your own music', 'Analysing music in many styles'],
+      assess: ['Performing 32.5%: two solo pieces, ideally about Grade 3 standard (no exam needed)', 'Composing 32.5%: two pieces (software allowed)', 'Appraising 35%: listening exam at the end of Year 11'],
+      after: 'AS Music at Olchfa. Music counts as an academic qualification for Russell Group universities.',
+      know: ['After-school and lunchtime rehearsals are essential', 'Extra-curricular performances are encouraged'] },
+    pe: { n: 'Physical Education and Health', cy: 'Addysg Gorfforol ac Iechyd', q: 'GCSE Physical Education (WJEC)', t: 'Mr S. Davey, Mr C. Reeves, Miss J. Brown, Mr L. Clement, Mr L. Eynon, Mr C. Greatrix, Mrs C. James, Mr A. Marsh, Miss S. Topper, Mrs A. Ruggieri', code: 'q23jde3', ex: 40, cw: 60,
+      study: ['Practical skills in many sports (outside sports such as skiing can be assessed)', 'Theory: fitness, psychology, anatomy, nutrition and sports technology'],
+      assess: ['Practical in two sports plus a personal fitness plan 60%', 'Theory exam at the end of Year 11, 40%'],
+      after: 'AS PE or BTEC Sport, and careers in teaching, physiotherapy, coaching, strength and conditioning, psychology and nutrition.',
+      know: ['Being a good all-round performer helps, but a genuine interest matters most'] },
+    public: { n: 'Public Services', cy: 'Gwasanaethau Cyhoeddus', q: 'WJEC Level 1/Level 2 VCSE in Public Services', t: 'Mrs B. Lewis, Mr S. Davey', code: 'pzbbv7v', ex: 20, cw: 80, vcse: true,
+      study: ['Unit 1: Police, fire, ambulance, NHS and Armed Forces, and careers in them', 'Unit 2: How emergency services respond and work together', 'Unit 3 or 4 (chosen by your teacher): Wellbeing and fitness in public services, or Citizenship'],
+      assess: ['Unit 1: exam 1h, 20%', 'Unit 2: practical assessment with 5 tasks, 20%', 'Unit 3 or 4: practical coursework 60%'],
+      after: 'Further education, apprenticeships, Level 3 Public Services or Criminology. Police, firefighter, paramedic, Armed Forces, prison officer.', know: [] },
+    rs: { n: 'Religious Studies', cy: 'Astudiaethau Crefyddol', q: 'GCSE Religious Studies (WJEC)', t: 'Mrs T. Purton', code: 'll5n44h', ex: null, cw: null,
+      study: ['Christianity, Islam and non-religious beliefs such as Humanism', 'Big philosophical and ethical questions', 'Themes: relationships; roles, rights and responsibilities; human rights'],
+      assess: ['Two written exams across Years 10 and 11', 'Two non-examined assessments across Years 10 and 11'],
+      after: 'AS and A2 Religious Studies or other humanities subjects.', know: [] },
+    retail: { n: 'Retail and Customer Service', cy: 'Adwerthu a Gwasanaeth Cwsmeriaid', q: 'WJEC Level 2 VCSE in Retail and Customer Service', t: 'Mr S. Miah, Mrs K. Orchard', code: 'cpqakfr', ex: 20, cw: 80, vcse: true,
+      study: ['The business of retail', 'Customer service for retail businesses', 'Merchandising and marketing retail products'],
+      assess: ['Unit 1: Introduction to the sector, written test 1h, 20%', 'Unit 2: Developing customer service skills, NEA 6h30, 20%', 'Unit 3: Retail marketing and promotion, NEA 19h, 60%'],
+      after: 'Level 3 qualifications including A Level Business and Economics.',
+      know: ['The booklet also says the exam is worth 40%. The unit list (20%) is shown here; check with school.'] },
+    spanish: { n: 'Spanish', cy: 'Sbaeneg', q: 'GCSE Spanish Full Course (WJEC)', t: 'Mrs N. Smart, Mrs A. Davies, Ms R. Salmon', code: 'uwjnedf', ex: 55, cw: 45,
+      study: ['Language for leisure and wellbeing: identity, family, free time', 'Language for travel: town, environment and sustainability', 'Language for study and work: future plans, higher education, world of work'],
+      assess: ['Unit 1: Oracy 30% (NEA)', 'Unit 2: Reading and writing 15% (NEA)', 'Unit 3: Listening 20%', 'Unit 4: Reading and writing 35%'],
+      after: 'AS/A Level, and careers in teaching, translating, business, tourism, law, medicine, media, diplomacy and more.',
+      know: ['See Mrs N. Smart (Room 21) for more information', 'If you enjoy languages, the booklet suggests taking both French and Spanish'] },
+    sport: { n: 'Sport and Leisure', cy: 'Chwaraeon a Hamdden', q: 'WJEC Level 1/Level 2 VCSE in Sport and Leisure', t: 'Mr L. Eynon, Mr L. Clement, Mr S. Davey', code: 'tfo47ko', ex: 20, cw: 80, vcse: true,
+      study: ['Unit 1: The sport and leisure sector, organisations and careers', 'Unit 2: Promoting health and wellbeing through sport', 'Unit 3 or 4 (chosen by your teacher): Developing performance, or Coaching in sport'],
+      assess: ['Unit 1: exam 1h, 20%', 'Unit 2: coursework 20%', 'Unit 3 or 4: practical coursework 60%'],
+      after: 'Level 3 Sport, A Level PE, fitness and personal training. Personal trainer, coach, lifeguard, sports development, events.', know: [] },
+    textile: { n: 'Textile Design', cy: 'Dylunio Tecstiliau', q: 'GCSE Art and Design – Textile Design (WJEC)', t: 'Mrs H. Morris', code: '5tyeuf4', ex: 0, cw: 100,
+      study: ['Learn from artists, designers and craftspeople', 'Experiment with textile media, processes and techniques', 'Creative, personal responses with growing freedom to choose themes'],
+      assess: ['Coursework 60%', 'Controlled assignment 40%'],
+      after: 'AS Level Textile Design or Art and Design, and fashion, textiles and garment technology pathways.',
+      know: ['Exhibitions and gallery visits are very important', 'A camera is helpful', 'Practical and time consuming, so commitment is vital'] },
+    travel: { n: 'Travel and Tourism', cy: 'Teithio a Thwristiaeth', q: 'WJEC Level 2 VCSE in Travel and Tourism', t: 'Mrs G. Quick, Mrs C. Husband', code: 'fspmzbu', ex: 20, cw: 80, vcse: true,
+      study: ['How the travel and tourism industry works', 'Tourist destinations and the impacts of tourism', 'Planning, promoting and evaluating travel experiences'],
+      assess: ['Two externally set NEA tasks in class, 80%', 'Externally set and marked exam, 20%'],
+      after: 'Level 3 Travel and Tourism, Hospitality and Catering, Business, or related vocational courses.',
+      know: ['Tourism is one of the fastest growing industries in the UK'] },
+    triple: { n: 'Triple Science', cy: 'Gwyddoniaeth Driphlyg', q: 'GCSE Biology, Chemistry and Physics (WJEC), three separate GCSEs', t: 'Mr D. Llewellyn (Biology), Mr R. Yates (Chemistry), Miss D. Blythe (Physics)', code: 'xy33sp4w', ex: 90, cw: 10,
+      study: ['Biology: cells, respiration, ecosystems, DNA and inheritance, evolution, disease', 'Chemistry: atomic structure, Periodic Table, bonding, acids, metals, crude oil, industrial processes', 'Physics: circuits, energy, waves, forces and motion, the Universe, radiation and nuclear energy'],
+      assess: ['Each science: written exam 45% (June Year 10)', 'Each science: written exam 45% (June Year 11)', 'Each science: controlled assessment 10%'],
+      after: 'Strongly recommended for A Level sciences and careers in medicine, veterinary science and scientific fields.',
+      know: ['Good for pupils with strong Key Stage 3 science results', 'Takes up one of your three option choices', 'Choose it in one block only', 'If you do not choose it, you take The Sciences (Double Award), worth 2 GCSEs'] }
+  };
+  var CORE = [
+    { n: 'English Language and Literature', d: 'Combined qualification worth two GCSEs. Six units from Shakespeare to poetry; three exams and three NEAs.' },
+    { n: 'Mathematics and Numeracy', d: 'Double Award. Higher (A*–D) or Foundation (C–G). Three units: financial maths (30%), non-calculator (30%), calculator (40%).' },
+    { n: 'Science', d: 'The Sciences (Double Award, 2 GCSEs) for everyone, or Triple Science (3 GCSEs) if you choose it as an option.' },
+    { n: 'Welsh – Cymraeg', d: 'GCSE Core Cymraeg (WJEC). Two oracy NEAs and two written exams on identity, culture and cynefin.' },
+    { n: 'Personal Project and Skills Suite', d: 'Year 10 Skills for Life and Work (Achieved / Not Yet Achieved). Year 11 Personal Project (Pass, Merit, Distinction). All non-exam.' }
+  ];
+
+  // ---- state (this device only) ----
+  var KEY = 'olchfa-options-2027';
+  var picks = { A: null, B: null, C: null };
+  try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) ['A', 'B', 'C'].forEach(function (b) { if (saved[b] && BLOCKS[b].indexOf(saved[b]) >= 0) picks[b] = saved[b]; }); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch (e) {} }
+
+  function el(t, c, txt) { var e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; }
+  function chosenElsewhere(id, block) { var r = null; ['A', 'B', 'C'].forEach(function (b) { if (b !== block && picks[b] === id) r = b; }); return r; }
+  function blocksOf(id) { return ['A', 'B', 'C'].filter(function (b) { return BLOCKS[b].indexOf(id) >= 0; }); }
+
+  // ---- countdown ----
+  (function () {
+    var dl = new Date(2027, 0, 22), now = new Date(); now = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var days = Math.round((dl - now) / 864e5), b = document.querySelector('#deadline b');
+    b.textContent = days > 1 ? days + ' days to go' : days === 1 ? '1 day to go' : days === 0 ? 'Deadline today' : 'Deadline passed';
+  })();
+
+  // ---- choose view ----
+  function renderSummary() {
+    var box = document.getElementById('summary'); box.replaceChildren();
+    ['A', 'B', 'C'].forEach(function (b) {
+      var s = el('div', 'slot' + (picks[b] ? ' filled' : ''));
+      s.append(el('small', null, 'Option ' + b));
+      if (picks[b]) s.append(el('b', null, S[picks[b]].n)); else s.append(el('span', 'empty', 'Not chosen yet'));
+      box.append(s);
+    });
+    var acts = el('div', 'sum-actions');
+    var copy = el('button', 'btn', 'Copy my choices'); copy.type = 'button';
+    var done = picks.A && picks.B && picks.C; copy.disabled = !done;
+    copy.addEventListener('click', function () {
+      var txt = 'Option A: ' + S[picks.A].n + '\nOption B: ' + S[picks.B].n + '\nOption C: ' + S[picks.C].n;
+      var ok = function () { copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy my choices'; }, 1800); };
+      try { navigator.clipboard.writeText(txt).then(ok, function () { copy.textContent = 'Copy failed'; }); } catch (e) { copy.textContent = 'Copy failed'; }
+    });
+    var clr = el('button', 'btn ghost', 'Start again'); clr.type = 'button';
+    clr.disabled = !(picks.A || picks.B || picks.C);
+    clr.addEventListener('click', function () { if (clr.dataset.arm) { picks = { A: null, B: null, C: null }; save(); renderChoose(); } else { clr.dataset.arm = '1'; clr.textContent = 'Tap again to clear'; setTimeout(function () { if (clr.isConnected) { delete clr.dataset.arm; clr.textContent = 'Start again'; } }, 3000); } });
+    acts.append(copy, clr); box.append(acts);
+    var n = ['A', 'B', 'C'].filter(function (b) { return picks[b]; }).length;
+    var st = el('div', 'status ' + (n === 3 ? 'ok' : 'todo'), n === 3 ? 'All three options chosen. Enter them on the Google Form before Friday 22 January 2027.' : (3 - n) + ' more to choose: one from each block.');
+    box.append(st);
+    var hasTriple = picks.A === 'triple' || picks.B === 'triple' || picks.C === 'triple';
+    var sci = el('p', 'science');
+    sci.append(el('b', null, 'Science: '), document.createTextNode(hasTriple ? 'Triple Science, three separate GCSEs in Biology, Chemistry and Physics.' : 'The Sciences (Double Award), worth 2 GCSEs. Choose Triple Science in one block if you want three.'));
+    box.append(sci);
+  }
+  function renderBlocks() {
+    var wrap = document.getElementById('blocks'); wrap.replaceChildren();
+    ['A', 'B', 'C'].forEach(function (b) {
+      var col = el('section', 'block'); var h = el('h3'); h.append(document.createTextNode('Option ' + b), el('span', null, BLOCKS[b].length + ' subjects')); col.append(h);
+      var ul = el('ul', 'opts');
+      BLOCKS[b].forEach(function (id) {
+        var s = S[id], li = el('li', 'opt');
+        var btn = el('button', 'pick'); btn.type = 'button'; btn.setAttribute('aria-pressed', picks[b] === id ? 'true' : 'false');
+        var other = chosenElsewhere(id, b);
+        btn.disabled = !!other;
+        var nm = el('span', 'nm', s.n);
+        if (other) nm.append(el('span', 'why', 'Chosen in Option ' + other));
+        btn.append(el('span', 'dot'), nm);
+        if (s.vcse) btn.append(el('span', 'kind', 'VCSE'));
+        btn.addEventListener('click', function () { picks[b] = picks[b] === id ? null : id; save(); renderChoose(); });
+        var inf = el('button', 'info', 'i'); inf.type = 'button'; inf.setAttribute('aria-label', 'About ' + s.n);
+        inf.addEventListener('click', function () { openPanel(id); });
+        li.append(btn, inf); ul.append(li);
+      });
+      col.append(ul); wrap.append(col);
+    });
+  }
+  function renderChoose() { renderSummary(); renderBlocks(); renderCards(); }
+
+  // ---- subjects view ----
+  var filter = 'all', q = '';
+  function textOf(s) { return [s.n, s.cy, s.q, s.t, s.study.join(' '), s.assess.join(' '), s.after, s.know.join(' ')].join(' ').toLowerCase(); }
+  function bar(s) {
+    var w = el('div'); var b = el('div', 'bar'); var lab = el('div', 'barlab');
+    if (s.ex == null) { b.style.background = 'var(--line)'; lab.append(el('span', null, 'Exams and NEAs, split not stated')); }
+    else { var a = el('i', 'ex'); a.style.width = s.ex + '%'; var c = el('i', 'cw'); c.style.width = s.cw + '%'; b.append(a, c); lab.append(el('span', null, 'Written exam ' + s.ex + '%'), el('span', null, 'Coursework / practical ' + s.cw + '%')); }
+    w.append(b, lab); return w;
+  }
+  function renderCards() {
+    var box = document.getElementById('cards'); box.replaceChildren(); var shown = 0;
+    Object.keys(S).sort(function (x, y) { return S[x].n.localeCompare(S[y].n); }).forEach(function (id) {
+      var s = S[id];
+      if (filter === 'gcse' && s.vcse) return; if (filter === 'vcse' && !s.vcse) return;
+      if (filter === 'cw' && !(s.cw != null && s.cw >= 60)) return; if (filter === 'ex' && !(s.ex != null && s.ex >= 60)) return;
+      if (q && textOf(s).indexOf(q) < 0) return;
+      shown++;
+      var c = el('button', 'card'); c.type = 'button';
+      c.append(el('h3', null, s.n), el('div', 'cy', s.cy));
+      var tags = el('div', 'tags');
+      tags.append(el('span', 'tag' + (s.vcse ? ' v' : ''), s.vcse ? 'VCSE' : 'GCSE'));
+      blocksOf(id).forEach(function (b) { tags.append(el('span', 'tag', 'Option ' + b)); });
+      if (picks.A === id || picks.B === id || picks.C === id) tags.append(el('span', 'tag mine', 'Your choice'));
+      c.append(tags, el('p', null, s.study[0]), bar(s));
+      c.addEventListener('click', function () { openPanel(id); });
+      box.append(c);
+    });
+    document.getElementById('nores').hidden = shown > 0;
+  }
+  document.getElementById('q').addEventListener('input', function () { q = this.value.trim().toLowerCase(); renderCards(); });
+  document.querySelectorAll('.chip').forEach(function (c) { c.addEventListener('click', function () { filter = c.dataset.f; document.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); }); renderCards(); }); });
+
+  // ---- detail panel ----
+  function openPanel(id) {
+    var s = S[id], p = document.getElementById('panel'); p.replaceChildren();
+    var hd = el('div', 'hd'); var t = el('div'); var h = el('h2', null, s.full || s.n); h.id = 'p-title'; t.append(h, el('div', 'cy', s.cy));
+    var cl = el('button', 'btn ghost', 'Close'); cl.type = 'button'; cl.addEventListener('click', closePanel); hd.append(t, cl); p.append(hd);
+    var ib = el('div', 'inblocks'); ib.append(el('span', 'tag' + (s.vcse ? ' v' : ''), s.vcse ? 'Vocational (VCSE)' : 'GCSE'));
+    blocksOf(id).forEach(function (b) { ib.append(el('span', 'tag' + (picks[b] === id ? ' mine' : ''), 'Option ' + b + (picks[b] === id ? ' · chosen' : ''))); });
+    p.append(ib);
+    function sec(title, body) { var d = el('div'); d.append(el('h4', null, title)); d.append(body); p.append(d); }
+    function list(items) { var u = el('ul'); items.forEach(function (x) { u.append(el('li', null, x)); }); return u; }
+    sec('Course', el('p', null, s.q));
+    sec('What you will study', list(s.study));
+    var a = el('div'); a.append(list(s.assess)); var bw = bar(s); bw.style.marginTop = '8px'; a.append(bw); sec('How it is assessed', a);
+    sec('After Year 11', el('p', null, s.after));
+    if (s.know.length) sec('Good to know', list(s.know));
+    sec('Teachers to see', el('p', null, s.t));
+    var code = el('div', 'code'); code.append(el('span', null, 'Google Classroom code'), el('code', null, s.code));
+    var cp = el('button', 'btn ghost', 'Copy'); cp.type = 'button';
+    cp.addEventListener('click', function () { try { navigator.clipboard.writeText(s.code).then(function () { cp.textContent = 'Copied'; }, function () { cp.textContent = 'Select the code'; }); } catch (e) { cp.textContent = 'Select the code'; } });
+    code.append(cp); p.append(code);
+    document.getElementById('shade').hidden = false; p.hidden = false; cl.focus();
+  }
+  function closePanel() { document.getElementById('shade').hidden = true; var p = document.getElementById('panel'); p.hidden = true; p.replaceChildren(); }
+  document.getElementById('shade').addEventListener('click', closePanel);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
+
+  // ---- core list ----
+  var core = document.getElementById('core');
+  CORE.forEach(function (c) { var d = el('div', 'panelbox'); d.append(el('h3', null, c.n), el('p', null, c.d)); core.append(d); });
+
+  // ---- views ----
+  var VIEWS = ['choose', 'subjects', 'info'];
+  function route() {
+    var v = (location.hash || '#choose').slice(1); if (VIEWS.indexOf(v) < 0) v = 'choose';
+    VIEWS.forEach(function (x) { document.getElementById('v-' + x).hidden = x !== v; document.getElementById('t-' + x).setAttribute('aria-current', x === v ? 'page' : 'false'); });
+  }
+  window.addEventListener('hashchange', route);
+
+  renderChoose(); route();
+})();
+</script>
+</body>
+</html>
